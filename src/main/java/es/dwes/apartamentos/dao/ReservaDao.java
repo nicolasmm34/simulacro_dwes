@@ -1,9 +1,10 @@
 package es.dwes.apartamentos.dao;
 
-import es.dwes.apartamentos.modelo.Reserva;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+
+import es.dwes.apartamentos.modelo.Reserva;
 
 /** Qué se puede hacer con las reservas. Hay tres implementaciones: memoria, JDBC y JPA. */
 public interface ReservaDao {
@@ -35,6 +36,6 @@ public interface ReservaDao {
      */
     int cancelarTodasDelApartamento(long apartamentoId);
 
-    // TODO A: si tu enunciado pide un método nuevo en esta clase (apartado A), escríbelo aquí.
-    //         Cuando lo tengas, borra esta marca. Si no lo pide, déjala como está.
+    /** Pone la reserva en CANCELADA. {@code false} si no existe.*/
+    boolean cancelar(long id);
 }

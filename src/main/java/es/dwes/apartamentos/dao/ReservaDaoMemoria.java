@@ -1,13 +1,14 @@
 package es.dwes.apartamentos.dao;
 
-import es.dwes.apartamentos.modelo.EstadoReserva;
-import es.dwes.apartamentos.modelo.Reserva;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
+
+import es.dwes.apartamentos.modelo.EstadoReserva;
+import es.dwes.apartamentos.modelo.Reserva;
 
 /** Reservas guardadas en un mapa: sin base de datos, para probar la lógica rápido. */
 public class ReservaDaoMemoria implements ReservaDao {
@@ -66,8 +67,13 @@ public class ReservaDaoMemoria implements ReservaDao {
     @Override
     public boolean borrar(long id) {
         return reservas.remove(id) != null;
-    }
+    }        
 
-    // TODO A: si tu enunciado pide un método nuevo en esta clase (apartado A), escríbelo aquí.
-    //         Cuando lo tengas, borra esta marca. Si no lo pide, déjala como está.
+    @Override
+    public boolean cancelar(long id) {
+        if(reservas.get(id) == null) return false;
+        reservas.get(id).setEstado(EstadoReserva.CANCELADA);
+        return true;
+    }
+    
 }

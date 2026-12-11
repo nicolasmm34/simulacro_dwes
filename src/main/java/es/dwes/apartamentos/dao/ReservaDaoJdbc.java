@@ -1,7 +1,5 @@
 package es.dwes.apartamentos.dao;
 
-import es.dwes.apartamentos.modelo.EstadoReserva;
-import es.dwes.apartamentos.modelo.Reserva;
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.DriverManager;
@@ -13,6 +11,9 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+
+import es.dwes.apartamentos.modelo.EstadoReserva;
+import es.dwes.apartamentos.modelo.Reserva;
 
 /**
  * Reservas con JDBC (UT2). Cada fila trae solo el {@code apartamento_id}: el apartamento se pide al
@@ -168,6 +169,22 @@ public class ReservaDaoJdbc implements ReservaDao {
         }
     }
 
-    // TODO A: si tu enunciado pide un método nuevo en esta clase (apartado A), escríbelo aquí.
-    //         Cuando lo tengas, borra esta marca. Si no lo pide, déjala como está.
+    @Override
+    public boolean cancelar(long id) {
+        try (Connection con = conectar()){
+            Reserva r;
+            try(PreparedStatement ps = con.prepareStatement("select " + COLUMNAS + " from reserva where id=?")){
+                ps.setLong(1, id);
+                try(ResultSet rs = ps.executeQuery()){
+                    if(!rs.next()) return false;
+                    r = mapear(rs);
+                } 
+            }
+            r.setEstado(EstadoReserva.CANCELADA);
+            actualizar(r);
+            return true;
+        } catch(SQLException e){
+            throw new AccesoDatosException("No se pudo cancelar la reserva", e);
+        }
+    }
 }

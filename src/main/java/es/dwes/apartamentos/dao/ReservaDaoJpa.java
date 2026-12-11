@@ -1,12 +1,14 @@
 package es.dwes.apartamentos.dao;
 
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+
 import es.dwes.apartamentos.modelo.EstadoReserva;
 import es.dwes.apartamentos.modelo.Reserva;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
-import java.time.LocalDate;
-import java.util.List;
-import java.util.Optional;
+import jakarta.persistence.EntityTransaction;
 
 /**
  * Reservas con JPA (UT4). Las consultas llevan {@code join fetch r.apartamento}: el apartamento es perezoso
@@ -96,7 +98,26 @@ public class ReservaDaoJpa implements ReservaDao {
             return true;
         });
     }
-
-    // TODO A: si tu enunciado pide un método nuevo en esta clase (apartado A), escríbelo aquí.
-    //         Cuando lo tengas, borra esta marca. Si no lo pide, déjala como está.
+    
+    @Override
+    public boolean cancelar(long id) {
+        try(EntityManager em = emf.createEntityManager()){
+            EntityTransaction tx = em.getTransaction();
+            try {
+                tx.begin();
+                Reserva r = em.find(Reserva.class, id);
+                if(r == null){
+                    tx.rollback();
+                    return false;
+                }
+                r.setEstado(EstadoReserva.CANCELADA);
+                actualizar(r);
+                tx.commit();
+                return true;
+            } catch(RuntimeException e){
+                if(tx.isActive()) tx.rollback();
+                return false;
+            } 
+        }    
+    }
 }
