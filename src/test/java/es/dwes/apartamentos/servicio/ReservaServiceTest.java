@@ -114,4 +114,12 @@ class ReservaServiceTest extends BaseServicioTest {
         assertEquals(0, servicio().delApartamento(1).size());
         assertThrows(NoEncontradoException.class, () -> servicio().borrar(r.id()));
     }
+
+    @Test
+    void cancelarReservaQueExisteYEstaConfirmada() {
+        ReservaDto dto = servicio().reservar(1, dic(10), dic(12), 2);
+        assertEquals("CONFIRMADA", dto.estado());
+        ReservaDto cancelada = servicio().cancelar(dto.id());
+        assertEquals("CANCELADA", cancelada.estado());
+    }
 }

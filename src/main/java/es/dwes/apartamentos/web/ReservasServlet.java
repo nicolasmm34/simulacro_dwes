@@ -72,12 +72,9 @@ public class ReservasServlet extends HttpServlet {
             long id = Long.parseLong(apartamento.trim());
             peticion.setAttribute("apartamento", apartamentos().buscar(id));
             peticion.setAttribute("reservas", reservas().delApartamento(id));
+            peticion.setAttribute("ingresos", reservas().ingresosDelApartamento(id));
         }
         respuesta.setStatus(estado);
         peticion.getRequestDispatcher("/WEB-INF/vistas/reservas.jsp").forward(peticion, respuesta);
     }
-
-    // TODO C: si tu enunciado pide un controlador nuevo (apartado C), créalo en este paquete (web),
-    //         siguiendo el estilo de los que ya hay. Si pide algo más en esta petición, hazlo aquí.
-    //         Cuando lo tengas, borra esta marca.
 }

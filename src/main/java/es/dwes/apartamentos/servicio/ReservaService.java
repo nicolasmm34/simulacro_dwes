@@ -1,13 +1,15 @@
 package es.dwes.apartamentos.servicio;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+
 import es.dwes.apartamentos.dao.ApartamentoDao;
 import es.dwes.apartamentos.dao.ReservaDao;
 import es.dwes.apartamentos.modelo.Apartamento;
 import es.dwes.apartamentos.modelo.EstadoReserva;
 import es.dwes.apartamentos.modelo.Reserva;
-import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
-import java.util.List;
 
 /** Las reglas de las reservas (UT3). No sabe si los datos están en memoria, JDBC o JPA, ni quién la llama. */
 public class ReservaService {
@@ -106,6 +108,36 @@ public class ReservaService {
         }
     }
 
-    // TODO B: si tu enunciado pide métodos nuevos en este servicio (apartado B), escríbelos aquí,
-    //         con su Javadoc y un test tuyo. Cuando los tengas, borra esta marca.
+    /**
+     * Cancela una reserva, pasando su estado a CANCELADA. La reserva no se borra; se conserva el historial.
+     *
+     * @param reservaId id de la reserva
+     * @throws NoEncontradoException si la reserva no existe ("La reserva no existe.")
+     * @throws ReglaDeNegocioException si la reserva ya estaba cancelada ("La reserva ya estaba cancelada.")
+     */
+    public ReservaDto cancelar(long reservaId) {
+        Reserva reserva = reservas.buscar(reservaId).orElseThrow(() -> new NoEncontradoException("La reserva no existe."));
+        if (reserva.getEstado() == EstadoReserva.CANCELADA) {
+            throw new ReglaDeNegocioException("La reserva ya estaba cancelada.");
+        }
+        reserva.setEstado(EstadoReserva.CANCELADA);
+        Reserva reservaCancelada = reservas.actualizar(reserva);
+        return Mapper.aDto(reservaCancelada);
+    }
+
+    /**
+     * Suma el importe (noches × precio por noche) de todas las reservas CONFIRMADAS de un apartamento;
+     * las canceladas y las de otros apartamentos no cuentan.
+     *
+     * @param apartamentoId id del apartamento
+     * @return el total ingresado; cero si el apartamento no tiene reservas confirmadas
+     * @throws NoEncontradoException si el apartamento no existe ("El apartamento no existe.")
+     */
+    public BigDecimal ingresosDelApartamento(long apartamentoId) {
+        apartamentos.buscar(apartamentoId).orElseThrow(() -> new NoEncontradoException("El apartamento no existe."));
+        return reservas.delApartamento(apartamentoId).stream()
+                .filter(r -> r.getEstado() == EstadoReserva.CONFIRMADA)
+                .map(Reserva::importe)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
 }

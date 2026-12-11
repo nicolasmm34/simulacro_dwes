@@ -8,7 +8,6 @@ import es.dwes.apartamentos.modelo.EstadoReserva;
 import es.dwes.apartamentos.modelo.Reserva;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
-import jakarta.persistence.EntityTransaction;
 
 /**
  * Reservas con JPA (UT4). Las consultas llevan {@code join fetch r.apartamento}: el apartamento es perezoso
@@ -101,23 +100,13 @@ public class ReservaDaoJpa implements ReservaDao {
     
     @Override
     public boolean cancelar(long id) {
-        try(EntityManager em = emf.createEntityManager()){
-            EntityTransaction tx = em.getTransaction();
-            try {
-                tx.begin();
-                Reserva r = em.find(Reserva.class, id);
-                if(r == null){
-                    tx.rollback();
-                    return false;
-                }
-                r.setEstado(EstadoReserva.CANCELADA);
-                actualizar(r);
-                tx.commit();
-                return true;
-            } catch(RuntimeException e){
-                if(tx.isActive()) tx.rollback();
+        return emf.callInTransaction(em -> {
+            Reserva reserva = em.find(Reserva.class, id);
+            if (reserva == null) {
                 return false;
-            } 
-        }    
+            }
+            reserva.setEstado(EstadoReserva.CANCELADA);
+            return true;
+        });
     }
 }
